@@ -10,20 +10,27 @@ function seed() {
 function look({ phone }) {
   const visible = (e) => e.checkVisibility ? e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) : e.getClientRects().length > 0;
   const path = (e) => { if (e.id) return `#${e.id}`; const c = [...e.classList].slice(0, 2).join('.'); const own = e.tagName.toLowerCase() + (c ? `.${c}` : ''); const up = e.parentElement?.closest('[id]'); return up ? `#${up.id} ${own}` : own; };
-  // Numbers and dates may differ between two moments, so they do not count as a difference.
-  const clean = (s) => s.replace(/\s+/g, ' ').trim().replace(/\d+([.,:]\d+)*/g, '0').slice(0, 60);
+  // Names with a number in them (prices, dates, scores) may differ between two moments, so they do not count.
+  const clean = (s) => s.replace(/\s+/g, ' ').trim().replace(/\d/g, '0').slice(0, 60);
+  // Only Chromium counts the choices of a list as text of the label around it, and capitals from the style sheet differ too: read the text itself.
+  const text = (e) => { const c = e.cloneNode(true); c.querySelectorAll('select,textarea,script,style,template,[hidden]').forEach((x) => x.remove()); return c.textContent; };
   const names = new Set();
-  for (const e of document.querySelectorAll('h1,h2,h3,button,a[href],summary,label,[role=button],[role=tab]')) if (visible(e)) { const n = clean(e.innerText || e.getAttribute('aria-label') || ''); if (n) names.add(n); }
+  for (const e of document.querySelectorAll('h1,h2,h3,button,a[href],summary,label,[role=button],[role=tab]')) if (visible(e)) { const n = clean(text(e)) || clean(e.getAttribute('aria-label') || ''); if (n && !n.includes('0')) names.add(n); }
 
   const canvases = [];
   for (const c of document.querySelectorAll('canvas')) {
     if (!visible(c) || c.clientWidth < 40 || c.clientHeight < 40) continue;
-    const small = document.createElement('canvas'); small.width = small.height = 16;
-    const x = small.getContext('2d', { willReadFrequently: true });
-    let data; try { x.drawImage(c, 0, 0, 16, 16); data = x.getImageData(0, 0, 16, 16).data; } catch { continue; } // a picture from another website may not be read
-    const cells = []; let min = 255 * 4, max = 0;
-    for (let i = 0; i < data.length; i += 4) { const a = data[i + 3] / 255; for (let k = 0; k < 3; k++) cells.push(Math.round(data[i + k] * a)); const v = data[i] + data[i + 1] + data[i + 2] + data[i + 3]; min = Math.min(min, v); max = Math.max(max, v); }
-    canvases.push({ name: path(c), empty: max - min < 3, cells });
+    // First to at most 160 points, so that thin lines survive, then averaged here: browsers shrink pictures in different ways.
+    const N = 160, small = document.createElement('canvas'); small.width = small.height = N;
+    const x = small.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
+    let data; try { x.drawImage(c, 0, 0, N, N); data = x.getImageData(0, 0, N, N).data; } catch { continue; } // a picture from another website may not be read
+    const cells = Array(16 * 16 * 3).fill(0); let min = 255 * 4, max = 0;
+    for (let i = 0, k = 0; i < data.length; i += 4, k++) {
+      const a = data[i + 3] / 255, cell = (Math.floor(k / N / 10) * 16 + Math.floor((k % N) / 10)) * 3;
+      for (let j = 0; j < 3; j++) cells[cell + j] += data[i + j] * a / 100;
+      const v = data[i] + data[i + 1] + data[i + 2] + data[i + 3]; min = Math.min(min, v); max = Math.max(max, v);
+    }
+    canvases.push({ name: path(c), empty: max - min < 6, cells: cells.map(Math.round), shape: c.clientWidth / c.clientHeight });
   }
 
   const root = document.scrollingElement, wide = root.scrollWidth - document.documentElement.clientWidth;

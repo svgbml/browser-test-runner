@@ -22,7 +22,7 @@ const TARGETS = {
 const IDS = Object.keys(TARGETS);
 // Safari and Firefox are compared with Chromium on the same size of screen, because the tools were made in Chromium.
 const COMPARE = { firefox: 'chrome', safari: 'chrome', iphone: 'android' };
-const LEVEL = { open: 'fail', script: 'fail', step: 'fail', empty: 'fail', memory: 'fail', blank: 'fail', covered: 'warn', wide: 'warn', missing: 'warn', picture: 'warn', zoom: 'tip' };
+const LEVEL = { open: 'fail', script: 'fail', quiet: 'warn', step: 'fail', empty: 'fail', memory: 'fail', blank: 'fail', covered: 'warn', wide: 'warn', missing: 'warn', picture: 'warn', zoom: 'tip' };
 const VIEWS = JSON.parse(fs.readFileSync(path.join(__dirname, 'views.json'), 'utf8')); // screens of tools without screenshots.json
 const TYPES = { html: 'text/html', js: 'text/javascript', mjs: 'text/javascript', css: 'text/css', json: 'application/json', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', woff2: 'font/woff2', wasm: 'application/wasm', webmanifest: 'application/manifest+json' };
 
@@ -214,11 +214,14 @@ function compare(run, base, phone) {
       const own = a.canvases.length === b.canvases.length ? a.canvases[i] : a.canvases.find((x) => x.name === c.name);
       if (!own || c.empty) return;
       if (own.empty) return add('blank', c.name);
-      if (phone) return; // the two phones differ in size, so their drawings do too
+      if (phone || Math.abs(own.shape / c.shape - 1) > 0.02) return; // another size is another drawing
       const off = own.cells.reduce((s, v, k) => s + Math.abs(v - c.cells[k]), 0) / own.cells.length;
       if (off > 10) add('picture', c.name);
     });
   }
+  // An error that Chromium does not give, while everything on the screen is there, is worth a look but breaks nothing visible.
+  const visible = run.problems.some((p) => ['open', 'step', 'empty', 'blank', 'missing'].includes(p.kind));
+  if (!visible) for (const p of run.problems) if (p.kind === 'script') p.kind = 'quiet';
 }
 
 const stateOf = (problems) => problems.some((p) => LEVEL[p.kind] === 'fail') ? 'fail' : problems.some((p) => LEVEL[p.kind] === 'warn') ? 'warn' : 'ok';

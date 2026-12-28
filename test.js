@@ -42,13 +42,17 @@ test('README pictures become screens, each once', () => {
 });
 test('compares with Chromium', () => {
   const cell = (v) => Array(768).fill(v), look = (names, canvases) => ({ looks: { start: { names, canvases } }, problems: [] });
-  const base = look(['Openen', 'Opslaan'], [{ name: '#a', empty: false, cells: cell(100) }, { name: '#b', empty: false, cells: cell(100) }]);
-  const run = look(['Openen'], [{ name: '#a', empty: true, cells: cell(0) }, { name: '#b', empty: false, cells: cell(150) }]);
+  const base = look(['Openen', 'Opslaan'], [{ name: '#a', empty: false, shape: 2, cells: cell(100) }, { name: '#b', empty: false, shape: 2, cells: cell(100) }]);
+  const run = look(['Openen'], [{ name: '#a', empty: true, shape: 2, cells: cell(0) }, { name: '#b', empty: false, shape: 2, cells: cell(150) }]);
   check.compare(run, base);
   assert.deepEqual(run.problems.map((p) => [p.kind, p.detail]), [['missing', 'Opslaan'], ['blank', '#a'], ['picture', '#b']]);
-  const same = look(['Openen', 'Opslaan'], [{ name: '#a', empty: false, cells: cell(103) }, { name: '#b', empty: false, cells: cell(100) }]);
+  const same = look(['Openen', 'Opslaan'], [{ name: '#a', empty: false, shape: 2, cells: cell(103) }, { name: '#b', empty: false, shape: 2, cells: cell(100) }]);
   check.compare(same, base);
   assert.deepEqual(same.problems, []);
+  // An error alone is worth a look; an error with something missing goes wrong.
+  const error = () => ({ kind: 'script', detail: 'x', views: ['start'] });
+  same.problems = [error()]; check.compare(same, base); assert.equal(check.stateOf(same.problems), 'warn');
+  const broken = look(['Openen'], base.looks.start.canvases); broken.problems = [error()]; check.compare(broken, base); assert.equal(check.stateOf(broken.problems), 'fail');
 });
 
 const playwright = (() => { try { return require('playwright'); } catch { return null; } })();
@@ -65,7 +69,7 @@ test('finds every fault, and none on a clean page', { skip: !ids.length && 'no P
     for (const id of ids) {
       assert.deepEqual(clean.runs[id].problems, [], `clean in ${id}`);
       const kinds = faults.runs[id].problems.map((p) => p.kind).sort();
-      assert.deepEqual(kinds, ['covered', 'memory', 'script', 'wide', ...(id === 'iphone' ? ['zoom'] : [])], `faults in ${id}`);
+      assert.deepEqual(kinds, ['covered', 'memory', ['chrome', 'android'].includes(id) ? 'script' : 'quiet', 'wide', ...(id === 'iphone' ? ['zoom'] : [])].sort(), `faults in ${id}`);
       assert.match(faults.runs[id].problems.find((p) => p.kind === 'wide').detail, /div\.wide/);
       assert.ok(fs.existsSync(path.join(dir, faults.runs[id].shot)));
     }
