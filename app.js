@@ -73,8 +73,8 @@ function render() { // called at the start and after a change of language
   $('tests').replaceChildren(...TEXT[lang].testList.map((x) => el('li', {}, x)));
   $('filters').ariaLabel = t('filters');
   if (!result) return;
-  const gaps = count('gap'), broken = result.tools.filter((x) => has(x, 'fail')).length;
-  $('verdict').textContent = [gaps ? many('v_gap', gaps) : t('v_nogap'), broken ? many('v_fail', broken) : t('v_nofail')].join(' ');
+  const gaps = count('gap'), broken = result.tools.filter((x) => has(x, 'fail')).length, odd = result.tools.filter((x) => has(x, 'warn')).length;
+  $('verdict').textContent = [gaps ? many('v_gap', gaps) : t('v_nogap'), broken ? many('v_fail', broken) : odd ? many('v_warn', odd) : t('v_nofail')].join(' ');
   $('when').textContent = t('when', { date: date(result.at), tools: num(result.tools.length) });
   $('filters').replaceChildren(...FILTERS.map((f) => {
     const n = f === 'all' ? result.tools.length : result.tools.filter((x) => has(x, f)).length;
