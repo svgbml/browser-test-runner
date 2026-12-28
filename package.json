@@ -3,5 +3,5 @@
   "private": true,
   "description": "Finds which tools were never tried in Firefox, Safari's engine or at phone size, and tests them there",
   "engines": { "node": ">=22" },
-  "dependencies": { "playwright": "1.63.0" }
+  "dependencies": { "playwright": "1.66.1" }
 }
