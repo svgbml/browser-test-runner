@@ -1,0 +1,11 @@
+<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Clean</title>
+<style>input{font-size:16px}canvas{width:200px;height:100px}.box{overflow:auto;width:200px}.box div{width:900px}</style>
+<h1>Goed</h1><button id="lang">English</button><button id="example">Voorbeeld</button><input aria-label="naam"><canvas width="200" height="100"></canvas>
+<div class="box"><div>breed, maar in een eigen schuifvak</div></div>
+<script>
+const show = () => { document.documentElement.lang = localStorage.getItem('clean:lang') || 'nl'; };
+document.getElementById('lang').onclick = () => { localStorage.setItem('clean:lang', document.documentElement.lang === 'nl' ? 'en' : 'nl'); show(); };
+document.getElementById('example').onclick = () => { document.body.append(Object.assign(document.createElement('h2'), { textContent: 'Uitkomst 12' })); };
+const x = document.querySelector('canvas').getContext('2d'); x.fillStyle = '#c33'; x.fillRect(0, 0, 80, 80);
+show();
+</script></html>

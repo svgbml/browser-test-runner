@@ -1,0 +1,33 @@
+{
+  "labkit_public": [
+    { "name": "start", "steps": [] },
+    { "name": "home", "steps": [{ "skip": "Overslaan" }] },
+    { "name": "pcr", "steps": [{ "skip": "Overslaan" }, { "run": "location.hash = '#pcr'" }, { "wait": 800 }] },
+    { "name": "standard-curve", "steps": [{ "skip": "Overslaan" }, { "run": "location.hash = '#curve'" }, { "wait": 800 }] }
+  ],
+  "Investment-tracker": [
+    { "name": "start", "steps": [] },
+    { "name": "overview", "steps": [{ "skip": "Overslaan" }] },
+    { "name": "analysis", "steps": [{ "skip": "Overslaan" }, { "run": "location.hash = '#analyse'" }, { "wait": 800 }] }
+  ],
+  "leeromgeving": [
+    { "name": "start", "steps": [] },
+    { "name": "flashcards", "steps": [{ "run": "location.hash = '#/flashcards'" }, { "wait": 800 }] },
+    { "name": "test", "steps": [{ "run": "location.hash = '#/toets'" }, { "wait": 800 }] },
+    { "name": "terms", "steps": [{ "run": "location.hash = '#/begrippen'" }, { "wait": 800 }] },
+    { "name": "settings", "steps": [{ "run": "location.hash = '#/instellingen'" }, { "wait": 800 }] }
+  ],
+  "StatiViewer": [
+    { "name": "start", "steps": [] },
+    { "name": "example", "steps": [{ "clickText": "Of bekijk een voorbeeldproject" }, { "wait": 800 }] }
+  ],
+  "ov-tool": [
+    { "name": "settings", "steps": [] },
+    { "name": "today", "steps": [{ "run": "document.querySelector('[data-tab=live]').click()" }, { "wait": 800 }] }
+  ],
+  "Stagetracker": [
+    { "name": "list", "steps": [] },
+    { "name": "details", "steps": [{ "click": ".row .title, .row" }, { "wait": 500 }] },
+    { "name": "settings", "steps": [{ "click": "#setBtn" }, { "wait": 500 }] }
+  ]
+}

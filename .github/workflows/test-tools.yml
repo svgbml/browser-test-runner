@@ -1,0 +1,48 @@
+# Tests every tool of svgbml.github.io that changed since the last time, and puts the result on the branch "results", where the page reads it.
+name: Test tools
+on:
+  schedule:
+    - cron: '23 2 * * *'   # every night, 03:23 or 04:23 in the Netherlands
+  push:
+    branches: [main]
+    paths: [check.js, page-tests.js, readme.js, views.json, package-lock.json, .github/workflows/test-tools.yml]
+  workflow_dispatch:
+    inputs:
+      all:
+        description: Also test what was tested before
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: write
+concurrency: test-tools
+jobs:
+  test-tools:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version: 22 }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium firefox webkit
+      # Earlier results and pictures: tools that did not change keep them.
+      - run: git fetch -q --depth 1 origin results && git worktree add -q "$RUNNER_TEMP/out" FETCH_HEAD || mkdir -p "$RUNNER_TEMP/out"
+      # Exit code 1 means that a tool has a problem, 2 that something could not be tested. The page shows both, so publish anyway.
+      - run: node check.js --portal https://svgbml.github.io/tools.json --previous "$RUNNER_TEMP/out/results.json" --out "$RUNNER_TEMP/out/results.json" --jobs 3 ${{ inputs.all && '--all' || '' }} || [ $? -le 2 ]
+      # One commit without history: only the newest result matters.
+      - run: |
+          test -s "$RUNNER_TEMP/out/results.json"
+          rm -rf "$RUNNER_TEMP/out/.git" && cd "$RUNNER_TEMP/out"
+          git init -q -b results
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          git commit -qm 'Newest results'
+          git push -qf "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" results
+        env:
+          GH_TOKEN: ${{ github.token }}
+      # GitHub stops schedules in a repository without activity for 60 days; this keeps the schedule on.
+      - run: gh api -X PUT "repos/$GITHUB_REPOSITORY/actions/workflows/test-tools.yml/enable"
+        env:
+          GH_TOKEN: ${{ github.token }}

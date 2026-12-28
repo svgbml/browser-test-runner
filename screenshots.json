@@ -1,0 +1,8 @@
+{
+  "build": "node build.js",
+  "page": "dist/Browser-Test-Runner.html",
+  "dark": true,
+  "shots": [
+    { "name": "overview", "alt": "Het overzicht met een verzonnen voorbeeld: per tool vijf browsers met een vinkje, waarschuwing of kruis", "steps": [{ "click": "#example" }] }
+  ]
+}

@@ -1,0 +1,3 @@
+- Overzicht van alle tools in Chromium, Firefox, de engine van Safari en op Android- en iPhone-formaat.
+- Laat zien wat nog nooit is getest, en test dat elke nacht vanzelf op GitHub.
+- Per probleem staat erbij op welk scherm het misgaat, met een schermafbeelding.

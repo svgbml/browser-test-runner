@@ -1,0 +1,8 @@
+<!DOCTYPE html><html lang="nl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Faults</title>
+<!-- Every fault once, on purpose. -->
+<style>input{font-size:12px}.wide{width:1600px;height:20px;background:#ddd}.over{position:fixed;inset:0;z-index:2;background:rgba(0,0,0,.1)}</style>
+<h1>Fout</h1><button id="lang">English</button><button id="example">Voorbeeld</button><input aria-label="naam"><div class="wide"></div><div class="over"></div>
+<script>
+document.getElementById('lang').onclick = () => { document.documentElement.lang = 'en'; }; // is not kept
+document.getElementById('example').onclick = () => { undefinedFunction(); };
+</script></html>
