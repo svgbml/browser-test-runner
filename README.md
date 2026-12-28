@@ -6,6 +6,10 @@ Laat zien welke van je tools nooit in Firefox, Safari of op telefoonformaat zijn
 
 ![Het overzicht met een verzonnen voorbeeld: per tool vijf browsers met een vinkje, waarschuwing of kruis](docs/overview.png)
 
+<!-- screenshots:start -->
+<picture><source media="(prefers-color-scheme: dark)" srcset="docs/screenshots/overview-dark.png"><img src="docs/screenshots/overview.png" alt="Het overzicht met een verzonnen voorbeeld: per tool vijf browsers met een vinkje, waarschuwing of kruis" width="1200"></picture>
+<!-- screenshots:end -->
+
 ## Gebruiken
 
 1. Download `Browser-Test-Runner.html` bij [Releases](../../releases/latest).
