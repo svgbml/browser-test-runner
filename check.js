@@ -11,7 +11,7 @@ const { pathToFileURL } = require('node:url');
 const { claims } = require('./readme.js');
 const { seed, look } = require('./page-tests.js');
 
-const TESTS = 1; // raise this when the tests change: every tool is then tested again
+const TESTS = 2; // raise this when the tests change: every tool is then tested again
 const TARGETS = {
   chrome: { engine: 'chromium', name: 'Chromium' },
   firefox: { engine: 'firefox', name: 'Firefox' },
@@ -160,6 +160,7 @@ async function testOne(browser, device, tool, id) {
       const r = await page.goto(tool.url, { waitUntil: 'load', timeout: 45000 });
       if (r && r.status() >= 400) throw new Error(`error ${r.status()}`);
     } catch (e) { note('open', e.message.replace(/^page\.goto: /, '')); await page.close(); return null; }
+    if (tool.internet) await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {}); // a website may still be fetching what it shows
     await wait(300);
     return page;
   };
